@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraDebug AI - Advanced Agentic Debugging Environment</title>
+    <meta name="description" content="Showcase of AuraDebug AI, an advanced agentic debugging engine resolving memory leaks, SQL injections, race conditions, and buffer overflows.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Style Import -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP DECK BAR -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-pulse"></span>
+                <h1 id="app-title">AURA<span>DEBUG</span></h1>
+                <span class="version-tag">v2.4-Agentic</span>
+            </div>
+            
+            <div class="header-center-status">
+                <span class="status-dot green"></span>
+                <span id="agent-activity-status">AGENT IDLE</span>
+            </div>
+
+            <div class="theme-picker-container">
+                <label for="theme-select" class="picker-label">Theme Mode:</label>
+                <select id="theme-select" class="theme-dropdown">
+                    <option value="cyber-dark" selected>🌌 Cyber Dark (Default)</option>
+                    <option value="mono-dark">🖤 Monochrome Dark (B&W)</option>
+                    <option value="mono-light">🤍 Monochrome Light (B&W)</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- MAIN APP BOARD -->
+        <div class="main-layout">
+            <!-- SIDEBAR: Workspace & Presets -->
+            <aside class="sidebar" aria-label="Workspace Explorer">
+                <div class="sidebar-section">
+                    <h2 class="section-title">Workspace Explorer</h2>
+                    <p class="section-desc">Select a microservice module below to load its buggy source code.</p>
+                    <ul class="file-list" id="workspace-files">
+                        <!-- Populated by JavaScript -->
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h2 class="section-title">Bug Playgrounds</h2>
+                    <p class="section-desc">Quickly inject common architectural bugs to test agent reasoning.</p>
+                    <div class="playground-buttons">
+                        <button class="play-btn" data-file="server.js" id="btn-play-sql">
+                            <span class="play-icon">🌐</span> Express SQL Injection
+                        </button>
+                        <button class="play-btn" data-file="memory_leak.js" id="btn-play-mem">
+                            <span class="play-icon">💾</span> Node Closure Memory Leak
+                        </button>
+                        <button class="play-btn" data-file="race_condition.py" id="btn-play-race">
+                            <span class="play-icon">🐍</span> Python Race Condition
+                        </button>
+                        <button class="play-btn" data-file="buffer_overflow.cpp" id="btn-play-buff">
+                            <span class="play-icon">⚙️</span> C++ Buffer Overflow
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section sys-info">
+                    <h3 class="subsection-title">Agent Engine Specs</h3>
+                    <div class="spec-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">Model:</span>
+                            <span class="spec-value">Antigravity AI (Medium)</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Context Limit:</span>
+                            <span class="spec-value">32k Tokens</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Latency Average:</span>
+                            <span class="spec-value">240ms</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Precision Rate:</span>
+                            <span class="spec-value">99.2%</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER CORE: Editor, Tabs, Visual Trace -->
+            <main class="editor-pane" aria-label="Code Canvas & Diagnostics">
+                <nav class="editor-tab-nav" aria-label="Editor Views">
+                    <button class="tab-link active" data-tab="tab-code" id="tab-btn-code">
+                        <span class="tab-icon">📝</span> Code Editor
+                    </button>
+                    <button class="tab-link" data-tab="tab-trace" id="tab-btn-trace">
+                        <span class="tab-icon">👁️</span> Execution Trace
+                    </button>
+                    <button class="tab-link" data-tab="tab-diff" id="tab-btn-diff">
+                        <span class="tab-icon">🔄</span> Split Diff View
+                    </button>
+                    <button class="tab-link" data-tab="tab-diagnostics" id="tab-btn-diag">
+                        <span class="tab-icon">📊</span> Diagnostics Dashboard
+                    </button>
+                </nav>
+
+                <div class="tab-content-container">
+                    <!-- TAB 1: CODE EDITOR -->
+                    <section id="tab-code" class="tab-content active">
+                        <div class="editor-header">
+                            <div class="editor-file-info">
+                                <span id="current-file-icon">🌐</span>
+                                <strong id="current-file-name">server.js</strong>
+                                <span class="badge" id="current-file-lang">javascript</span>
+                            </div>
+                            <div class="editor-actions-top">
+                                <button class="action-btn secondary" id="btn-reset-code">Reset Code</button>
+                            </div>
+                        </div>
+                        <div class="code-editor-container">
+                            <div class="line-numbers" id="line-numbers">
+                                <!-- Generated by JS -->
+                            </div>
+                            <textarea id="code-textarea" spellcheck="false" autocomplete="off" aria-label="Source Code Input"></textarea>
+                        </div>
+                        <div class="editor-footer">
+                            <div class="bug-banner" id="bug-banner">
+                                <span class="bug-banner-icon">⚠️</span>
+                                <span class="bug-banner-text" id="bug-description">Vulnerability Alert: SQL Injection & Missing Exception Handling</span>
+                            </div>
+                            <div class="editor-control-buttons">
+                                <button class="btn btn-primary animate-pulse" id="btn-scan-code">
+                                    <span class="btn-icon">⚡</span> Scan & Debug Code
+                                </button>
+                                <button class="btn btn-success" id="btn-apply-patch" disabled>
+                                    <span class="btn-icon">✅</span> Apply Agent Patch
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TAB 2: EXECUTION TRACE (CANVAS) -->
+                    <section id="tab-trace" class="tab-content">
+                        <div class="tab-header">
+                            <h2>Runtime Control Flow Trace</h2>
+                            <p>Visual representation of variables, nodes, and processes during the execution path where the bug was caught.</p>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="trace-canvas"></canvas>
+                            <div class="canvas-legend">
+                                <span class="legend-item"><span class="legend-dot green"></span> Entry Node</span>
+                                <span class="legend-item"><span class="legend-dot yellow"></span> Warning Node</span>
+                                <span class="legend-item"><span class="legend-dot red"></span> Error Origin</span>
+                            </div>
+                        </div>
+                        <div class="trace-details-list" id="trace-details">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- TAB 3: SPLIT DIFF VIEW -->
+                    <section id="tab-diff" class="tab-content">
+                        <div class="tab-header">
+                            <h2>Remediation Code Diff</h2>
+                            <p>Verify line modifications proposed by the AI Agent before merging it into workspace repository.</p>
+                        </div>
+                        <div class="diff-split-container">
+                            <div class="diff-panel">
+                                <div class="diff-panel-title buggy">Buggy Code</div>
+                                <pre class="diff-code" id="diff-original-code">Select a file and run 'Scan & Debug Code' to view comparisons.</pre>
+                            </div>
+                            <div class="diff-panel">
+                                <div class="diff-panel-title fixed">Remediated Code (AI Patch)</div>
+                                <pre class="diff-code" id="diff-patched-code">Select a file and run 'Scan & Debug Code' to view comparisons.</pre>
+                            </div>
+                        </div>
+                        <div class="diff-actions">
+                            <button class="btn btn-success" id="btn-diff-apply-patch" disabled>Apply Agent Patch & Resolve Issues</button>
+                        </div>
+                    </section>
+
+                    <!-- TAB 4: DIAGNOSTICS DASHBOARD -->
+                    <section id="tab-diagnostics" class="tab-content">
+                        <div class="tab-header">
+                            <h2>Agent Diagnostics & Remediation Metrics</h2>
+                            <p>Continuous integration feedback displaying microservice health scores, overhead costs, and CVE indexes.</p>
+                        </div>
+                        <div class="dashboard-grid">
+                            <!-- Health Card -->
+                            <div class="dash-card main-health-card">
+                                <h3>Code Health Index</h3>
+                                <div class="health-circle-wrapper">
+                                    <svg class="progress-ring" width="160" height="160">
+                                        <circle class="progress-ring__circle-bg" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                                        <circle class="progress-ring__circle" id="health-progress" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                                    </svg>
+                                    <div class="health-value-container">
+                                        <span id="health-value">0%</span>
+                                        <span class="health-label">HEALTHY</span>
+                                    </div>
+                                </div>
+                                <p class="card-status-text" id="health-status-sub">Scan code to generate score.</p>
+                            </div>
+
+                            <!-- Vulnerabilities -->
+                            <div class="dash-card">
+                                <h3>CVE Risk Assessment</h3>
+                                <div class="vulnerability-counters">
+                                    <div class="vuln-item critical">
+                                        <span class="vuln-num" id="vuln-high">0</span>
+                                        <span class="vuln-name">HIGH RISK</span>
+                                    </div>
+                                    <div class="vuln-item medium">
+                                        <span class="vuln-num" id="vuln-med">0</span>
+                                        <span class="vuln-name">MEDIUM RISK</span>
+                                    </div>
+                                    <div class="vuln-item clean">
+                                        <span class="vuln-num" id="vuln-complexity">-</span>
+                                        <span class="vuln-name">COMPLEXITY</span>
+                                    </div>
+                                </div>
+                                <div class="vuln-warning-bar" id="vuln-warning-alert">
+                                    No vulnerabilities analyzed yet. Run scanning tool to evaluate risk status.
+                                </div>
+                            </div>
+
+                            <!-- Resource Graphs -->
+                            <div class="dash-card chart-card">
+                                <h3>CPU & RAM Runtime Footprint</h3>
+                                <div class="performance-bars">
+                                    <div class="bar-group">
+                                        <div class="bar-label">
+                                            <span>RAM Consumption</span>
+                                            <strong id="perf-ram-val">0MB</strong>
+                                        </div>
+                                        <div class="bar-track">
+                                            <div class="bar-fill ram" id="perf-ram-fill"></div>
+                                        </div>
+                                    </div>
+                                    <div class="bar-group">
+                                        <div class="bar-label">
+                                            <span>CPU Overhead</span>
+                                            <strong id="perf-cpu-val">0.0%</strong>
+                                        </div>
+                                        <div class="bar-track">
+                                            <div class="bar-fill cpu" id="perf-cpu-fill"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="perf-delta-summary">
+                                    <p id="perf-delta-desc">RAM and CPU profiles are simulated based on standard microservice loops.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- RIGHT PANEL: Agent console & Chat -->
+            <section class="agent-pane" aria-label="AI Debugging Agent Console">
+                <div class="agent-header-card">
+                    <div class="agent-avatar-ring">
+                        <span class="avatar-emoji" id="agent-avatar">🤖</span>
+                        <div class="spinner-border" id="agent-spinner"></div>
+                    </div>
+                    <div class="agent-title-info">
+                        <h2 id="agent-name">Sentry</h2>
+                        <span class="agent-badge" id="agent-title">The Bug Hunter</span>
+                    </div>
+                </div>
+
+                <div class="persona-selection-panel">
+                    <span class="panel-label">Choose Specialized Agent Persona:</span>
+                    <div class="persona-bubbles">
+                        <button class="persona-btn active" data-agent="sentry" title="Sentry (The Bug Hunter)" id="btn-agent-sentry">🤖</button>
+                        <button class="persona-btn" data-agent="valkyrie" title="Valkyrie (The Security Warden)" id="btn-agent-valkyrie">🛡️</button>
+                        <button class="persona-btn" data-agent="zephyr" title="Zephyr (The Performance Optimizer)" id="btn-agent-zephyr">⚡</button>
+                        <button class="persona-btn" data-agent="chronos" title="Chronos (The System Architect)" id="btn-agent-chronos">⏳</button>
+                    </div>
+                </div>
+
+                <!-- Tabs: Console Logs vs Chat -->
+                <div class="agent-mode-selector">
+                    <button class="mode-tab active" data-mode="console" id="mode-btn-console">Process Logs</button>
+                    <button class="mode-tab" data-mode="chat" id="mode-btn-chat">Agent Chat</button>
+                </div>
+
+                <div class="agent-body-container">
+                    <!-- MODE: PROCESS LOGS (TERMINAL) -->
+                    <div id="agent-mode-console" class="mode-content active">
+                        <div class="terminal-window">
+                            <div class="terminal-header">
+                                <span class="term-dot"></span>
+                                <span class="term-dot"></span>
+                                <span class="term-dot"></span>
+                                <span class="term-title">antigravity_agent_core.log</span>
+                            </div>
+                            <div class="terminal-body" id="terminal-body">
+                                <div class="log-line system">AuraDebug AI Core Engine activated.</div>
+                                <div class="log-line system">Ready to analyze workspace. Select 'Scan & Debug Code' to begin.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE: CHAT -->
+                    <div id="agent-mode-chat" class="mode-content">
+                        <div class="chat-wrapper">
+                            <div class="chat-conversation" id="chat-conversation">
+                                <div class="chat-bubble agent">
+                                    <div class="bubble-sender">Sentry</div>
+                                    <div class="bubble-text">Hi, I'm Sentry. I can inspect your code's stack traces and exceptions. How can I assist you with debugging this block?</div>
+                                </div>
+                            </div>
+                            <form class="chat-input-form" id="chat-input-form">
+                                <input type="text" id="chat-input-field" placeholder="Ask agent a question (e.g. 'Explain the bug')..." autocomplete="off" aria-label="Message agent">
+                                <button type="submit" class="chat-send-btn" id="btn-chat-send">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Scripts Import -->
+    <script src="mockData.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
